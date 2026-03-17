@@ -4,5 +4,4 @@ scipy
 neurokit2
 wfdb
 scikit-learn
-tensorflow
 gunicorn
