@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ECG Monitor</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+    <style>
+        body {
+            background-color: black;
+            color: #00ffcc;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h1 {
+            color: #00ffcc;
+        }
+
+        .monitor {
+            border: 2px solid #00ffcc;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #00ffcc;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>ECG Monitor System</h1>
+
+<!-- ✅ Dynamic BPM -->
+<h2 style="color: red;">
+    Heart Rate: <span id="bpm">{{ bpm }}</span> BPM
+</h2>
+
+<!-- ✅ AI Prediction -->
+<h3 style="color: yellow;">Status: {{ prediction }}</h3>
+
+<div class="monitor">
+    <h3>Real-Time ECG Signal</h3>
+    <div id="graph"></div>
+</div>
+
+<script>
+let t = {{ t|safe }};
+let signal = {{ signal|safe }};
+let peaks = {{ peaks|safe }};
+let bpm_series = {{ bpm_series|safe }};
+
+let i = 0;
+let window_size = 300;
+
+function updateGraph() {
+
+    let x = t.slice(i, i + window_size);
+    let y = signal.slice(i, i + window_size);
+
+    // ✅ Peak detection
+    let peak_x = [];
+    let peak_y = [];
+
+    peaks.forEach(p => {
+        if (p >= i && p < i + window_size) {
+            peak_x.push(t[p]);
+            peak_y.push(signal[p]);
+        }
+    });
+
+    // ✅ Beat-by-beat BPM update
+    let current_bpm = bpm_series[i] || 0;
+    document.getElementById("bpm").innerText = Math.round(current_bpm);
+
+    let trace1 = {
+        x: x,
+        y: y,
+        mode: 'lines',
+        line: {color: '#00ffcc', width: 2}
+    };
+
+    let trace2 = {
+        x: peak_x,
+        y: peak_y,
+        mode: 'markers',
+        marker: {color: 'red', size: 8}
+    };
+
+    let layout = {
+        paper_bgcolor: 'black',
+        plot_bgcolor: 'black',
+        xaxis: {
+            color: '#00ffcc',
+            showgrid: true,
+            gridcolor: '#003333'
+        },
+        yaxis: {
+            color: '#00ffcc',
+            showgrid: true,
+            gridcolor: '#003333'
+        }
+    };
+
+    Plotly.newPlot('graph', [trace1, trace2], layout);
+
+    i++;
+    if (i > t.length - window_size) i = 0;
+}
+
+// ✅ Real-time update
+setInterval(updateGraph, 80);
+</script>
+
+</body>
+</html>
